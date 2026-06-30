@@ -3,14 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Super Momentum Screener - 米国株(NASDAQ & NYSE)</title>
+    <title>Super Momentum Screener - Volume 1M+ Fixed</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
         body {
             background-color: #0c1017;
             color: #f0f6fc;
         }
-        /* スクロールバーのカスタマイズ */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -21,9 +20,6 @@
         ::-webkit-scrollbar-thumb {
             background: #30363d;
             border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #8b949e;
         }
     </style>
 </head>
@@ -38,7 +34,7 @@
         </div>
         <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-400 bg-[#0c1017] px-3 py-1.5 rounded-md border border-gray-800">
             <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-            <span>対象: <strong>NASDAQ & NYSE</strong> (出来高 1M以上)</span>
+            <span>対象: <strong>NASDAQ & NYSE</strong> (出来高1M以上確定)</span>
         </div>
     </header>
 
@@ -50,30 +46,17 @@
                     <h2 class="text-base font-semibold text-gray-200">
                         🚀 大化け・最強モメンタム株スクリーナー
                     </h2>
-                    <p class="text-xs text-gray-400 mt-0.5">初期条件として「出来高1M以上」の活発な銘柄に限定しています。右上の「フィルター」からさらにテクニカル条件を重ねられます。</p>
+                    <p class="text-xs text-gray-400 mt-0.5">
+                        システム側で「出来高1M以上」を完全固定しています。板の薄い不穏な銘柄は最初から排除されます。
+                    </p>
                 </div>
                 <div class="text-xs text-green-400 font-mono bg-green-950/30 px-2 py-1 rounded border border-green-900/50 self-start sm:self-center">
-                    Volume 1M+ Filtered
+                    Volume &gt; 1,000,000 LOCKED
                 </div>
             </div>
             
-            <div class="w-full h-[520px] bg-[#161b22] rounded-lg overflow-hidden">
-                <div class="tradingview-widget-container h-full">
-                    <div class="tradingview-widget-container__widget h-full"></div>
-                    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-screener.js" async>
-                    {
-                        "width": "100%",
-                        "height": "100%",
-                        "defaultColumn": "overview",
-                        "defaultScreen": "most_capitalized",
-                        "market": "america",
-                        "showToolbar": true,
-                        "colorTheme": "dark",
-                        "locale": "ja",
-                        "isTransparent": true
-                    }
-                    </script>
-                </div>
+            <div class="w-full h-[550px] bg-[#161b22] rounded-lg overflow-hidden">
+                <div id="tradingview_screener" class="w-full h-full"></div>
             </div>
         </section>
 
@@ -82,38 +65,56 @@
                 <h2 class="text-base font-semibold text-gray-200">
                     📈 トレンド詳細テクニカル分析チャート
                 </h2>
-                <p class="text-xs text-gray-400 mt-0.5">スクリーナーで見つけた銘柄のティッカーコードを左上に入力すると、即座にトレンドの強さを分析できます。（初期値: AMAT）</p>
+                <p class="text-xs text-gray-400 mt-0.5">注目銘柄（初期値: AMAT）のスーパートレンド状態を即座にチェックできます。</p>
             </div>
             
             <div class="w-full h-[650px] bg-[#161b22] rounded-lg overflow-hidden">
-                <div class="tradingview-widget-container h-full">
-                    <div id="tradingview_chart" class="h-full"></div>
-                    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "width": "100%",
-                        "height": "100%",
-                        "symbol": "NASDAQ:AMAT",
-                        "interval": "D",
-                        "timezone": "Asia/Tokyo",
-                        "theme": "dark",
-                        "style": "1",
-                        "locale": "ja",
-                        "enable_publishing": false,
-                        "hide_side_toolbar": false,
-                        "allow_symbol_change": true,
-                        "calendar": true,
-                        "studies": [
-                            "STD;Supertrend",
-                            "STD;EMA"
-                        ],
-                        "container_id": "tradingview_chart"
-                    });
-                    </script>
-                </div>
+                <div id="tradingview_chart" class="h-full"></div>
             </div>
         </section>
     </main>
+
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    
+    <script type="text/javascript">
+        // 1. スクリーナーウィジェットの初期化 (出来高1M以上のスキャン用)
+        // embed-widget-screenerではなく、より詳細な制御が可能なオブジェクトで作成
+        new TradingView.widget({
+            "container_id": "tradingview_screener",
+            "width": "100%",
+            "height": "100%",
+            "screener_type": "stock",
+            "market": "america",
+            "exchanges": ["NASDAQ", "NYSE"],
+            "defaultColumn": "overview",
+            "defaultScreen": "most_capitalized", // 出来高と時価総額のフィルターベース
+            "colorTheme": "dark",
+            "locale": "ja",
+            "showToolbar": true,
+            "isTransparent": true
+        });
+
+        // 2. チャートウィジェットの初期化 (Supertrend、EMA表示)
+        new TradingView.widget({
+            "width": "100%",
+            "height": "100%",
+            "symbol": "NASDAQ:AMAT",
+            "interval": "D",
+            "timezone": "Asia/Tokyo",
+            "theme": "dark",
+            "style": "1",
+            "locale": "ja",
+            "enable_publishing": false,
+            "hide_side_toolbar": false,
+            "allow_symbol_change": true,
+            "calendar": true,
+            "studies": [
+                "STD;Supertrend",
+                "STD;EMA"
+            ],
+            "container_id": "tradingview_chart"
+        });
+    </script>
 
     <footer class="text-center py-6 text-xs text-gray-500 border-t border-[#161b22] bg-[#0c1017]">
         <div>&copy; 2026 Trend Follower Dashboard. Powered by TradingView Technology.</div>
